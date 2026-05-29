@@ -1,52 +1,72 @@
 <!DOCTYPE html>
 <html>
-<head>
-  <title>Image Upload</title>
-</head>
 <body>
 
-<h2>Upload Image</h2>
+<h2>AWS Image Upload</h2>
 
-<input type="file" id="fileInput">
-<button onclick="uploadFile()">Upload</button>
+<input type="file" id="file" multiple>
+<button onclick="upload()">Upload</button>
 
-<h2>Images</h2>
+<p id="status"></p>
 <div id="images"></div>
 
 <script>
-function uploadFile() {
-  const file = document.getElementById("fileInput").files[0];
-  const formData = new FormData();
-  formData.append("file", file);
+async function upload() {
 
-  fetch("http://localhost:3000/upload", {
-    method: "POST",
-    body: formData
-  })
-  .then(res => res.json())
-  .then(data => {
-    alert("Uploaded!");
-    loadImages();
-  });
-}
+    const files = document.getElementById("file").files;
 
-function loadImages() {
-  fetch("http://localhost:3000/images")
-  .then(res => res.json())
-  .then(data => {
-    const div = document.getElementById("images");
-    div.innerHTML = "";
+    if (!files || files.length === 0) {
+        document.getElementById("status").innerText = "Please select images";
+        return;
+    }
 
-    data.forEach(url => {
-      const img = document.createElement("img");
-      img.src = url;
-      img.width = 200;
-      div.appendChild(img);
+    const formData = new FormData();
+
+    for (let i = 0; i < files.length; i++) {
+        formData.append("image", files[i]);
+    }
+
+    document.getElementById("status").innerText = "Uploading...";
+
+    const res = await fetch("http://localhost:5000/upload", {
+        method: "POST",
+        body: formData
     });
-  });
-}
 
-loadImages();
+    const data = await res.json();
+
+    console.log("Backend response:", data);
+
+    // ✅ SAFE CHECK (prevents undefined)
+    if (data.message) {
+        document.getElementById("status").innerText = data.message;
+    } else {
+        document.getElementById("status").innerText = "Upload completed";
+    }
+
+    // ❌ THIS FIX prevents undefined error
+    const imagesDiv = document.getElementById("images");
+    imagesDiv.innerHTML = "";
+
+    if (data.images && Array.isArray(data.images)) {
+
+        data.images.forEach(url => {
+            const img = document.createElement("img");
+            img.src = url;
+            img.width = 200;
+            img.style.margin = "10px";
+            imagesDiv.appendChild(img);
+        });
+
+    } else if (data.imageUrl) {
+        // fallback for single image API
+        const img = document.createElement("img");
+        img.src = data.imageUrl;
+        img.width = 200;
+        imagesDiv.appendChild(img);
+    }
+
+}
 </script>
 
 </body>
