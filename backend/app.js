@@ -9,8 +9,8 @@ app.use(cors());
 const upload = multer({ storage: multer.memoryStorage() });
 
 AWS.config.update({
-  accessKeyId: "AKIAU3VWZWYFFJTNHOPS",
-  secretAccessKey: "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",
+  accessKeyId: process.env.AWS_ACCESS_KEY,
+secretAccessKey: process.env.AWS_SECRET_KEY
   region: "ap-south-1"
 });
 
