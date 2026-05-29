@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Image Upload</title>
+</head>
+<body>
+
+<h2>Upload Image</h2>
+
+<input type="file" id="fileInput">
+<button onclick="uploadFile()">Upload</button>
+
+<h2>Images</h2>
+<div id="images"></div>
+
+<script>
+function uploadFile() {
+  const file = document.getElementById("fileInput").files[0];
+  const formData = new FormData();
+  formData.append("file", file);
+
+  fetch("http://localhost:3000/upload", {
+    method: "POST",
+    body: formData
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert("Uploaded!");
+    loadImages();
+  });
+}
+
+function loadImages() {
+  fetch("http://localhost:3000/images")
+  .then(res => res.json())
+  .then(data => {
+    const div = document.getElementById("images");
+    div.innerHTML = "";
+
+    data.forEach(url => {
+      const img = document.createElement("img");
+      img.src = url;
+      img.width = 200;
+      div.appendChild(img);
+    });
+  });
+}
+
+loadImages();
+</script>
+
+</body>
+</html>
